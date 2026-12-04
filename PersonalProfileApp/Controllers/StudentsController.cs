@@ -147,6 +147,12 @@ public class StudentsController(
             return NotFound();
         }
 
+        var existing = await context.Students.FindAsync(id);
+        if (existing is null)
+        {
+            return NotFound();
+        }
+
         if (profileImage is not null)
         {
             var validation = await imageUploadService.ValidateAsync(profileImage, cancellationToken);
@@ -158,17 +164,12 @@ public class StudentsController(
 
         if (!ModelState.IsValid)
         {
+            student.ProfileImagePath = existing.ProfileImagePath;
             if (profileImage is not null)
             {
                 ViewData["ProfileImageFileName"] = profileImage.FileName;
             }
             return View(student);
-        }
-
-        var existing = await context.Students.FindAsync(id);
-        if (existing is null)
-        {
-            return NotFound();
         }
 
         var oldImagePath = existing.ProfileImagePath;

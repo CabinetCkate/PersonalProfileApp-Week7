@@ -19,12 +19,19 @@ TestResults/
 .dotnet/
 **/publish/
 **/Properties/PublishProfiles/*.pubxml.user
+**/Properties/PublishProfiles/*.pubxml
 **/appsettings.Local.json
+**/appsettings.*.Local.json
+**/appsettings.Secrets.json
+**/appsettings.*.Secrets.json
 .env
 .env.*
 !.env.example
 *.pfx
 *.p12
+*.pem
+*.key
+*.publishsettings
 *.log
 
 # OS files

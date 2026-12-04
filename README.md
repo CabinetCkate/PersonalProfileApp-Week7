@@ -15,32 +15,63 @@ PersonalProfileApp - ASP.NET Core MVC негізіндегі студентте�
 ## Клондау
 
 ```powershell
-git clone https://github.com/CabinetCkate/PersonalProfileApp.git
-cd PersonalProfileApp
+git clone https://github.com/CabinetCkate/PersonalProfileApp-Week7.git
+cd PersonalProfileApp-Week7
 ```
 
-## Connection string
+## Құпия конфигурация
 
-`PersonalProfileApp/appsettings.json`:
+`appsettings.json` әзірлеуге арналған әдепкі SQLite жолын ғана қамтиды; онда құпия деректер жоқ. Өндірісте connection string-ті `ConnectionStrings__DefaultConnection` environment variable арқылы беріңіз. Мысал мәнін нақты сервердегі қорғалған конфигурацияға ауыстырыңыз:
 
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Data Source=PersonalProfileApp.db"
-  }
-}
+```text
+ConnectionStrings__DefaultConnection=Data Source=<қорғалған-жол>/PersonalProfileApp.db
 ```
 
-## Миграцияны қолдану
-
-Жобадан немесе solution каталогынан:
+PowerShell-де ағымдағы процесс үшін:
 
 ```powershell
-dotnet ef migrations add AddProfileImagePath --project PersonalProfileApp --startup-project PersonalProfileApp
+$env:ConnectionStrings__DefaultConnection = "Data Source=<қорғалған-жол>\PersonalProfileApp.db"
+```
+
+Серверде environment variable-ды IIS/хостингтің құпия конфигурациясында орнатыңыз; оны `appsettings.json`, репозиторийге немесе жарияланатын файлдарға енгізбеңіз. Development құпияларын қажет болса User Secrets арқылы сақтаңыз. `appsettings.Production.json` ішінде тек құпия емес параметрлерді ұстаңыз.
+
+## Дерекқорды дайындау және жариялау
+
+Миграциялар сұрау немесе әрбір іске қосылу кезінде автоматты қолданылмайды. Қолмен жаңарту реті:
+
+1. Қолданбаны тоқтатып, SQLite дерекқорының көшірмесін жасаңыз.
+2. Көшірмені қалпына келтіруге болатынын тексеріңіз.
+3. Көшірмемен сынақ ортада миграцияны тексеріңіз.
+4. Нақты ортада жобаның каталогынан миграцияны қолданыңыз.
+5. Қолданбаны іске қосып, негізгі smoke test сценарийлерін тексеріңіз.
+
+```powershell
 dotnet ef database update --project PersonalProfileApp --startup-project PersonalProfileApp
 ```
 
-Егер миграция қалтасы бар болса, жаңарту үшін тек соңғы команданы орындаңыз.
+SQLite үшін қолданбаны тоқтатқаннан кейін `.db` файлын бөлек, қолжетімділігі шектелген орынға көшіріңіз. Жаңарту сәтсіз болса, қолданбаны тоқтатып, сақтық көшірмені қалпына келтіріп, алдыңғы жарияланған жинақты қайтарыңыз; мәселе анықталғанша жаңа нұсқаны қоспаңыз.
+
+Release жинағы:
+
+```powershell
+dotnet publish PersonalProfileApp\PersonalProfileApp.csproj -c Release -o .\publish
+```
+
+Жинақты IIS-ке көшіру алдында серверде .NET 8 Hosting Bundle және ASP.NET Core Module орнатылғанын тексеріңіз. Application Pool параметрі — **No Managed Code**. App Pool identity-ге жариялау бумасына оқу/орындау құқығын, ал SQLite файлы орналасатын бөлек бумаға және `wwwroot\uploads` бумасына қажетті жазу құқығын ғана беріңіз. Дерекқорды publish бумасының ішіне орналастырмаңыз. Жариялаудан бұрын ескі нұсқа мен дерекқордың backup-ын сақтап, rollback қадамын дайындаңыз.
+
+## Тестілеу және шектеулер
+
+12 сценарий, орындалған тексерулер, екі түзету және орындалмаған функциялардың шектеулері [docs/FINAL-TEST-REPORT.md](docs/FINAL-TEST-REPORT.md) файлында берілген. Қорғау жоспары [docs/DEFENSE.md](docs/DEFENSE.md) файлында.
+
+Бұл репозиторийдің ағымдағы нұсқасында Identity, тіркелу/кіру және рөлдік authorization жоқ. Сондықтан тіркелу, қате пароль және Student/Admin сценарийлерін бұл нұсқада іске асыру мүмкін емес; оларды орындалды деп есептемеңіз. Тесттік аккаунттар жасалмайды. Тіркеу мен рөлдер міндетті болса, оларды жеке функционал ретінде қосып, содан кейін осы сценарийлерді орындау қажет.
+
+## Тесттік деректер
+
+```powershell
+dotnet ef database update --project PersonalProfileApp --startup-project PersonalProfileApp
+```
+
+Миграция seed арқылы 12 студент жасайды; ол тесттік пайдаланушы аккаунттарын жасамайды.
 
 ## Іске қосу
 
@@ -62,9 +93,9 @@ dotnet run --project PersonalProfileApp
 - Аватар жоқ жағдайда FirstName/LastName алғашқы әріптерінен белгіше
 - Seed арқылы кемінде 12 тест студенті
 
-## Тест және рефлексия
+## Бұрынғы тексеру материалдары
 
-Қолмен тексеру сценарийлері, бақылау тесті жауаптары, рефлексия және күтілетін нәтижелер [docs/VERIFICATION.md](docs/VERIFICATION.md) файлында келтірілген.
+Бұрынғы қолмен тексеру материалдары мен скриншот сипаттамалары [docs/VERIFICATION.md](docs/VERIFICATION.md) файлында келтірілген. Қазіргі тексеру мәртебелерін [docs/FINAL-TEST-REPORT.md](docs/FINAL-TEST-REPORT.md) файлынан қараңыз.
 
 ## Скриншоттар
 

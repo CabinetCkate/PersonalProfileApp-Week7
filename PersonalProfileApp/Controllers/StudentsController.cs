@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PersonalProfileApp.Data;
@@ -6,6 +7,7 @@ using PersonalProfileApp.Services;
 
 namespace PersonalProfileApp.Controllers;
 
+[Authorize(Roles = IdentitySeed.StudentRole + "," + IdentitySeed.AdminRole)]
 public class StudentsController(
     ApplicationDbContext context,
     IImageUploadService imageUploadService,
@@ -73,12 +75,14 @@ public class StudentsController(
         return student is null ? NotFound() : View(student);
     }
 
+    [Authorize(Roles = IdentitySeed.AdminRole)]
     public IActionResult Create()
     {
         return View();
     }
 
     [HttpPost]
+    [Authorize(Roles = IdentitySeed.AdminRole)]
     [ValidateAntiForgeryToken]
     [RequestSizeLimit(MaxUploadRequestSize)]
     [RequestFormLimits(MultipartBodyLengthLimit = MaxUploadRequestSize)]
@@ -126,6 +130,7 @@ public class StudentsController(
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Roles = IdentitySeed.AdminRole)]
     public async Task<IActionResult> Edit(int? id)
     {
         if (id is null)
@@ -138,6 +143,7 @@ public class StudentsController(
     }
 
     [HttpPost]
+    [Authorize(Roles = IdentitySeed.AdminRole)]
     [ValidateAntiForgeryToken]
     [RequestSizeLimit(MaxUploadRequestSize)]
     [RequestFormLimits(MultipartBodyLengthLimit = MaxUploadRequestSize)]
@@ -207,6 +213,7 @@ public class StudentsController(
     }
 
     [HttpPost]
+    [Authorize(Roles = IdentitySeed.AdminRole)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {

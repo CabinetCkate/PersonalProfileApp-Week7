@@ -61,9 +61,27 @@ dotnet publish PersonalProfileApp\PersonalProfileApp.csproj -c Release -o .\publ
 
 ## Тестілеу және шектеулер
 
-12 сценарий, орындалған тексерулер, екі түзету және орындалмаған функциялардың шектеулері [docs/FINAL-TEST-REPORT.md](docs/FINAL-TEST-REPORT.md) файлында берілген. Қорғау жоспары [docs/DEFENSE.md](docs/DEFENSE.md) файлында.
+Тест сценарийлері, қайта тексеру нәтижелері және шектеулер [docs/FINAL-TEST-REPORT.md](docs/FINAL-TEST-REPORT.md) файлында берілген. Қорғау жоспары [docs/DEFENSE.md](docs/DEFENSE.md) файлында.
 
-Бұл репозиторийдің ағымдағы нұсқасында Identity, тіркелу/кіру және рөлдік authorization жоқ. Сондықтан тіркелу, қате пароль және Student/Admin сценарийлерін бұл нұсқада іске асыру мүмкін емес; оларды орындалды деп есептемеңіз. Тесттік аккаунттар жасалмайды. Тіркеу мен рөлдер міндетті болса, оларды жеке функционал ретінде қосып, содан кейін осы сценарийлерді орындау қажет.
+## Identity және рөлдер
+
+- Тіркелу беті жаңа пайдаланушыны `Student` рөліне қосады.
+- `Student` іздеу, беттеу және студент жазбаларын көру мүмкіндігіне ие.
+- Тек `Admin` студент жазбаларын қосып, өзгертіп немесе өшіре алады; сервер action-дары рөлмен қорғалған.
+- Қате кіру әрекеттері 5 талпыныстан кейін 15 минутқа бұғатталады.
+- Қолданба іске қосылғанда `Student` және `Admin` рөлдері бар-жоғы тексеріліп, жоқ болса құрылады. Дерекқор миграциясы іске қосылған сайын автоматты орындалмайды.
+
+Алғашқы Admin жасау үшін миграциядан кейін қорғалған ортада мына айнымалыларды бір рет беріп, қолданбаны іске қосыңыз:
+
+```powershell
+$env:AdminBootstrap__Email = "admin@example.com"
+$env:AdminBootstrap__Password = "<уақытша-күрделі-құпиясөз>"
+dotnet run --project PersonalProfileApp
+Remove-Item Env:\AdminBootstrap__Email
+Remove-Item Env:\AdminBootstrap__Password
+```
+
+Қолданба бұл email-ді `Admin` рөліне тағайындайды; бар пайдаланушы болса, құпиясөзін ауыстырмайды. Bootstrap айнымалыларын серверде тұрақты сақтамаңыз: алғашқы Admin расталған соң оларды алып тастаңыз. Қарапайым пайдаланушыны `/Account/Register` бетінде тіркеңіз; тестке арналған нақты аккаунт/құпиясөз репозиторийде сақталмайды.
 
 ## Тесттік деректер
 
@@ -77,6 +95,7 @@ dotnet ef database update --project PersonalProfileApp --startup-project Persona
 
 ```powershell
 dotnet restore
+dotnet ef database update --project PersonalProfileApp --startup-project PersonalProfileApp
 dotnet run --project PersonalProfileApp
 ```
 
@@ -88,6 +107,7 @@ dotnet run --project PersonalProfileApp
 - Іздеу мәтінін Trim және бос іздеуді өңдеу
 - 5 жазбадан тұратын пагинация
 - Студент қосу, көру, өзгерту және өшіру
+- ASP.NET Core Identity тіркелуі/кіруі және Student/Admin рөлдері
 - JPEG/PNG аватарларын жүктеу
 - Сурет түрі, өлшемі және magic bytes тексерісі
 - Аватар жоқ жағдайда FirstName/LastName алғашқы әріптерінен белгіше
@@ -101,7 +121,7 @@ dotnet run --project PersonalProfileApp
 
 Қолмен тексерулердің скриншоттары `docs/screenshots/` қалтасында сақталған.
 
-Release publish нұсқасының оқшауланған Production smoke-test скриншоты: [16-published-release-smoke.png](docs/screenshots/16-published-release-smoke.png). Бұл IIS-ке жариялау емес; нақты IIS сервері бұл ортада орнатылмаған.
+Release publish нұсқасындағы Identity кіру бетінің скриншоты: [17-identity-login.png](docs/screenshots/17-identity-login.png). Production-та авторизацияланған smoke test нәтижесі тест есебінде көрсетілген. Бұл IIS-ке жариялау емес; нақты IIS сервері бұл ортада орнатылмаған.
 
 ### 1. Бастапқы 1-бет
 

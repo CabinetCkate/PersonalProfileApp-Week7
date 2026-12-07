@@ -18,6 +18,9 @@ header {
 }
 
 header nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     max-width: 1120px;
     margin: 0 auto;
     padding: 1rem 1.5rem;
@@ -27,6 +30,17 @@ header nav a {
     color: #fff;
     font-weight: 700;
     text-decoration: none;
+}
+
+.account-nav {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: #fff;
+}
+
+.account-nav form {
+    margin: 0;
 }
 
 main {

@@ -12,7 +12,10 @@
     <a asp-action="Index">Қалпына келтіру</a>
 </form>
 
-<p><a asp-action="Create">Жаңа студент қосу</a></p>
+@if (User.IsInRole("Admin"))
+{
+    <p><a asp-action="Create">Жаңа студент қосу</a></p>
+}
 
 @if (Model.Students.Count == 0)
 {
@@ -40,10 +43,13 @@ else
                 <td>@student.Specialty</td>
                 <td>
                     <a asp-action="Details" asp-route-id="@student.Id">Толығырақ</a>
-                    <a asp-action="Edit" asp-route-id="@student.Id">Өзгерту</a>
-                    <form asp-action="Delete" asp-route-id="@student.Id" method="post" style="display:inline">
-                        <button type="submit" onclick="return confirm('Студентті өшіру керек пе?')">Өшіру</button>
-                    </form>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-action="Edit" asp-route-id="@student.Id">Өзгерту</a>
+                        <form asp-action="Delete" asp-route-id="@student.Id" method="post" style="display:inline">
+                            <button type="submit" onclick="return confirm('Студентті өшіру керек пе?')">Өшіру</button>
+                        </form>
+                    }
                 </td>
             </tr>
         }

@@ -10,6 +10,20 @@
     <header>
         <nav>
             <a asp-controller="Students" asp-action="Index">Студенттер</a>
+            <div class="account-nav">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <span>@User.Identity.Name</span>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit">Шығу</button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login">Кіру</a>
+                    <a asp-controller="Account" asp-action="Register">Тіркелу</a>
+                }
+            </div>
         </nav>
     </header>
     <main>

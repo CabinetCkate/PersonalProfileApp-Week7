@@ -99,7 +99,9 @@ dotnet run --project PersonalProfileApp
 
 ## Скриншоттар
 
-6 скриншот `docs/screenshots/` қалтасында сақталған.
+Қолмен тексерулердің скриншоттары `docs/screenshots/` қалтасында сақталған.
+
+Release publish нұсқасының оқшауланған Production smoke-test скриншоты: [16-published-release-smoke.png](docs/screenshots/16-published-release-smoke.png). Бұл IIS-ке жариялау емес; нақты IIS сервері бұл ортада орнатылмаған.
 
 ### 1. Бастапқы 1-бет
 

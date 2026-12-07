@@ -12,6 +12,7 @@ public class StudentsController(
     IWebHostEnvironment environment) : Controller
 {
     private const int PageSize = 5;
+    private const long MaxUploadRequestSize = 3 * 1024 * 1024;
 
     public async Task<IActionResult> Index(string? searchString, int pageNumber = 1)
     {
@@ -79,8 +80,8 @@ public class StudentsController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [RequestSizeLimit(2 * 1024 * 1024)]
-    [RequestFormLimits(MultipartBodyLengthLimit = 2 * 1024 * 1024)]
+    [RequestSizeLimit(MaxUploadRequestSize)]
+    [RequestFormLimits(MultipartBodyLengthLimit = MaxUploadRequestSize)]
     public async Task<IActionResult> Create(Student student, IFormFile? profileImage, CancellationToken cancellationToken)
     {
         if (profileImage is not null)
@@ -138,8 +139,8 @@ public class StudentsController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [RequestSizeLimit(2 * 1024 * 1024)]
-    [RequestFormLimits(MultipartBodyLengthLimit = 2 * 1024 * 1024)]
+    [RequestSizeLimit(MaxUploadRequestSize)]
+    [RequestFormLimits(MultipartBodyLengthLimit = MaxUploadRequestSize)]
     public async Task<IActionResult> Edit(int id, Student student, IFormFile? profileImage, CancellationToken cancellationToken)
     {
         if (id != student.Id)
